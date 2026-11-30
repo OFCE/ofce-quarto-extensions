@@ -3,9 +3,10 @@
 // segment de son href (URLs racine, ex. /blog2024/, /prev/derniere/) coïncide
 // avec celui de la page courante. Pour un item de sous-menu, c'est l'entrée
 // parente du menu qui est surlignée. Fonctionne pour tous les sites, sans
-// texte en dur.
+// texte en dur. Le préfixe /ofce du site (https://ife.eco/ofce/) est retiré
+// avant la comparaison, sinon toutes les rubriques seraient surlignées.
 document.addEventListener('DOMContentLoaded', function () {
-  var currentPath = window.location.pathname;
+  var currentPath = window.location.pathname.replace(/^\/ofce(?=\/)/, '');
 
   function firstSegment(pathname) {
     var match = pathname.match(/^\/([^\/]+)/);
@@ -16,10 +17,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var href = link.getAttribute('href');
     if (!href || href === '#') return false;
     if (link.host !== window.location.host) return false;
-    if (link.pathname === '/') {
+    if (link.pathname.replace(/^\/ofce(?=\/)/, '') === '/') {
       return currentPath === '/' || currentPath === '/index.html';
     }
-    return firstSegment(link.pathname) === firstSegment(currentPath) &&
+    return firstSegment(link.pathname.replace(/^\/ofce(?=\/)/, '')) === firstSegment(currentPath) &&
       firstSegment(currentPath) !== '';
   }
 
