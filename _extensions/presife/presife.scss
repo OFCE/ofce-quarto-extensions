@@ -1,0 +1,254 @@
+/*-- scss:defaults --*/
+// Présentation IFE : copie du format `pres` (OFCE) aux couleurs de la charte IFE.
+// Les tokens viennent de quarto-ife (sass/default.scss) ; ils y font foi.
+// Titres : Merriweather 600. Corps : Arimo 400/600. Code : Fira Code.
+
+@import url("https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,600;1,400;1,600&family=Fira+Code:wght@400&family=Merriweather:wght@600&display=swap");
+@import url('assets/css/all.css');
+
+// Palette IFE
+$ife-primary: #29242F;
+$ife-blanc: #FFFFFF;
+$ife-grey-light: #E3E2E4;
+$ife-ofce: #7D0000;
+$ife-cepii: #21606E;
+
+// Couleurs de catégorie (décoratives)
+$ife-category-default: #8D4B9C;
+$ife-category-blog: #96DCF8;
+$ife-category-ecograph: #44C0C7;
+$ife-category-prevision: #AAC044;
+$ife-category-lettre: #21606E;
+$ife-category-policy: #7EA415;
+$ife-category-working: #EF4622;
+$ife-category-revue: #7D0000;
+$ife-category-rapport: #E39A14;
+
+// Dégradé « spécial » : cepii → primary → ofce
+$ife-special-gradient: linear-gradient(90deg, $ife-cepii 0%, $ife-primary 35%, $ife-primary 60%, $ife-ofce 100%);
+
+// Compatibilité avec les noms du format `pres`
+$lightgrey: $ife-grey-light;
+$darkgrey: $ife-primary;
+
+// Reveal / Quarto
+$presentation-color: $ife-primary;
+$body-bg: $ife-blanc;
+$body-color: $ife-primary;
+$link-color: $ife-cepii;
+$presentation-heading-color: $ife-primary;
+$presentation-heading-font: "Merriweather", Georgia, serif;
+$presentation-heading-font-weight: 600;
+$presentation-heading-text-transform: none;
+$presentation-heading-letter-spacing: normal;
+$presentation-h1-font-size: 1.9em;
+$presentation-h2-font-size: 1.45em;
+$presentation-h3-font-size: 1.15em;
+$presentation-h4-font-size: 1em;
+$presentation-font-size-root: 24px;
+$presentation-line-height: 1.45;
+$font-family-sans-serif: "Arimo", Arial, Helvetica, sans-serif !default;
+$font-family-monospace: "Fira Code", SFMono-Regular, Menlo, Monaco, Consolas, monospace !default;
+$code-color: $ife-ofce;
+$callout-color-note: $ife-cepii;
+$callout-color-tip: $ife-primary;
+$callout-color-important: $ife-ofce;
+$callout-border-width: 4px;
+
+/*-- scss:rules --*/
+
+.reveal {
+  h1, h2, h3, h4 {
+    font-family: $presentation-heading-font;
+    font-weight: 600 !important;
+    letter-spacing: normal !important;
+    line-height: 1.25;
+  }
+
+  strong { font-weight: 600; }
+
+  a { color: $ife-cepii; }
+  a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+}
+
+// Titre de slide : filet dégradé cepii → anthracite → ofce
+.reveal h2 {
+  padding-bottom: 0.25em;
+  margin-bottom: 0.8em;
+  border-bottom: 3px solid;
+  border-image: $ife-special-gradient 1;
+}
+
+// Diapo de titre
+.reveal #title-slide {
+  text-align: left;
+
+  h1.title {
+    font-size: 2.4em;
+    line-height: 1.2;
+    margin-top: 1.5em;
+  }
+  .subtitle {
+    font-family: "Arimo", Arial, sans-serif;
+    font-size: 1.2em;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+  .quarto-title-authors, .date { font-size: 0.8em; }
+}
+
+// Fonds sombres (titre, slides `{background-color="#29242F"}`) : texte et logo en blanc
+.reveal.has-dark-background {
+  .slide-logo { filter: brightness(0) invert(1); }
+  .footer, .slide-number { color: rgba($ife-blanc, 0.7) !important; }
+}
+.reveal .slides section.has-dark-background,
+.reveal .slides section.has-dark-background * {
+  color: $ife-blanc;
+}
+.reveal .slides section.has-dark-background h2 {
+  border-image: none;
+  border-bottom-color: rgba($ife-blanc, 0.4);
+}
+.reveal .slides section.has-dark-background a { color: #96DCF8; }
+
+// Citations
+.reveal blockquote {
+  color: $ife-primary;
+  border: none;
+  border-left: 4px solid $ife-ofce;
+  font-family: "Merriweather", Georgia, serif;
+  font-size: 1.15em;
+  line-height: 150%;
+  margin: 0.5em 0 1em 0;
+  padding: 0 0 0 0.8em;
+  width: auto;
+  box-shadow: none;
+  background: none;
+}
+
+.reveal .footer.footer-default { font-size: 0.5em; color: rgba($ife-primary, 0.6); }
+
+.leaflet-container { text-align: start !important; }
+
+// Encadrés : bord droit en coin coupé, comme les composants du site
+div.callout {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+div.callout-tip {
+  font-size: .8rem;
+  background-color: $ife-grey-light !important;
+  border-left-color: $ife-primary !important;
+}
+div.callout-tip div.callout-header { background-color: $ife-grey-light !important; }
+
+// Logo IFE en bas à droite
+.reveal .slide-logo {
+  height: 30px !important;
+  width: auto !important;
+  max-width: unset !important;
+  max-height: unset !important;
+  bottom: 8px !important;
+  right: 14px !important;
+}
+
+// Ordre du jour (reveal-auto-agenda) : un slide par section h1
+.agenda-inactive {
+  font-family: "Merriweather", Georgia, serif;
+  font-size: 1.1em;
+  opacity: 0.3;
+  margin: -0.1em 0;
+}
+.agenda-active {
+  font-family: "Merriweather", Georgia, serif;
+  font-size: 1.9em;
+  color: $ife-primary;
+  margin: 0.1em 0;
+  padding-left: 0.5em;
+  border-left: 6px solid;
+  border-image: linear-gradient(180deg, $ife-cepii, $ife-ofce) 1;
+}
+
+// --- Classes utilitaires IFE ---------------------------------------------
+
+// Grande phrase-clé
+.reveal .ife-big {
+  font-family: "Merriweather", Georgia, serif;
+  font-size: 1.6em;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+// Petit texte de note
+.reveal .ife-small { font-size: 0.7em; opacity: 0.8; }
+
+// Carte à coin coupé
+.reveal .ife-card {
+  background: $ife-grey-light;
+  padding: 0.6em 0.8em;
+  margin-bottom: 0.5em;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+  font-size: 0.85em;
+  border-top: 4px solid $ife-primary;
+
+  &.ofce  { border-top-color: $ife-ofce; }
+  &.cepii { border-top-color: $ife-cepii; }
+  &.dark  { background: $ife-primary; color: $ife-blanc; }
+  &.dark * { color: $ife-blanc; }
+
+  h3, h4, p:first-child strong { margin-top: 0; }
+  h3 { font-size: 1.05em; margin-bottom: 0.3em; }
+
+  // Titre de carte : un paragraphe, pas un ###, sinon reveal en fait une slide verticale
+  .ife-card-title {
+    display: block;
+    font-family: "Merriweather", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.05em;
+    margin-bottom: 0.2em;
+  }
+  p:last-child, ul:last-child { margin-bottom: 0; }
+}
+
+// Étiquette de catégorie (barre de couleur à gauche, comme les badges du site)
+.reveal .ife-badge {
+  display: inline-block;
+  font-size: 0.7em;
+  font-weight: 600;
+  padding: 0.1em 0.5em;
+  margin: 0 0.25em 0.25em 0;
+  background: $ife-blanc;
+  border: 1px solid $ife-grey-light;
+  border-left: 6px solid $ife-category-default;
+
+  &.blog      { border-left-color: $ife-category-blog; }
+  &.ecograph  { border-left-color: $ife-category-ecograph; }
+  &.prevision { border-left-color: $ife-category-prevision; }
+  &.lettre    { border-left-color: $ife-category-lettre; }
+  &.pb        { border-left-color: $ife-category-policy; }
+  &.wp        { border-left-color: $ife-category-working; }
+  &.revue     { border-left-color: $ife-category-revue; }
+  &.rapport   { border-left-color: $ife-category-rapport; }
+}
+
+// Statut : fait / en cours / à venir
+.reveal .ife-ok    { color: $ife-category-policy; font-weight: 600; }
+.reveal .ife-wip   { color: $ife-category-rapport; font-weight: 600; }
+.reveal .ife-todo  { color: $ife-category-working; font-weight: 600; }
+
+// Barre décorative dégradée
+.reveal .ife-gradient-bar {
+  height: 6px;
+  background: $ife-special-gradient;
+  margin: 0.6em 0;
+}
+
+.dnwld_button {
+  font-size: .8rem;
+  background-color: $ife-grey-light;
+  border: 1px solid $ife-primary;
+  border-radius: 0;
+  color: $ife-primary;
+  margin: 6px 0;
+}

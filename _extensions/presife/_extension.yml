@@ -1,0 +1,55 @@
+title: Format présentation IFE
+author: Anissa Saumtally
+version: 0.1.0
+quarto-required: ">=1.9.36"
+# Copie du format `pres` (OFCE) aux couleurs et polices de la charte IFE.
+# Tokens repris de quarto-ife (sass/default.scss) : ne pas les changer ici sans les changer là-bas.
+contributes:
+  formats:
+    common:
+      toc: true
+      lang: fr
+      date-format: "D MMMM YYYY"
+      author-footer: ""
+      footer: '{{< meta title >}} {{< fa ellipsis >}} {{< meta author-footer >}} '
+      language:
+        fr:
+          section-title-references: "Bibliographie"
+          title-block-author-single: "Par"
+          title-block-author-plural: "Par"
+      fig-asp: 0.61
+      crossref:
+        fig-prefix: graphique
+        tbl-prefix: tableau
+        eq-prefix: équation
+        sec-prefix: section
+        fig-title: Graphique
+        tbl-title: Tableau
+        lof-title: Graphiques
+        lot-title: Tableaux
+      filters:
+        - nbsp
+        - quotes
+        - reveal-auto-agenda
+      shortcodes:
+        - fontawesome
+    revealjs:
+      logo: img/IFE_Institut_logo_anthracite.svg
+      language:
+        fr:
+          toc-title-document: "Plan de la présentation"
+        en:
+          toc-title-document: "Presentation outline"
+      mainfont: Arimo
+      slide-level: 2
+      slide-number: c/t
+      center: false
+      theme:
+        - simple
+        - presife.scss
+      navigation-mode: linear
+      code-fold: false
+      self-contained: false
+      auto-agenda:
+        bullets: none
+        heading: ""
