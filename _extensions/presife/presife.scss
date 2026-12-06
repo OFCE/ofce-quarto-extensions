@@ -4,7 +4,6 @@
 // Titres : Merriweather 600. Corps : Arimo 400/600. Code : Fira Code.
 
 @import url("https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,600;1,400;1,600&family=Fira+Code:wght@400&family=Merriweather:wght@600&display=swap");
-@import url('assets/css/all.css');
 
 // Palette IFE
 $ife-primary: #29242F;
@@ -35,7 +34,7 @@ $darkgrey: $ife-primary;
 $presentation-color: $ife-primary;
 $body-bg: $ife-blanc;
 $body-color: $ife-primary;
-$link-color: $ife-cepii;
+$link-color: $ife-primary;
 $presentation-heading-color: $ife-primary;
 $presentation-heading-font: "Merriweather", Georgia, serif;
 $presentation-heading-font-weight: 600;
@@ -57,6 +56,12 @@ $callout-border-width: 4px;
 
 /*-- scss:rules --*/
 
+// Couleur dominante : --ife-accent (posée par presife.lua d'après l'option YAML `accent`).
+// --ife-bar : filets et barres ; dégradé cepii → ofce pour l'IFE, couleur pleine sinon.
+:root {
+  --ife-accent: #{$ife-primary};
+}
+
 .reveal {
   h1, h2, h3, h4 {
     font-family: $presentation-heading-font;
@@ -67,34 +72,94 @@ $callout-border-width: 4px;
 
   strong { font-weight: 600; }
 
-  a { color: $ife-cepii; }
+  .slides a { color: var(--ife-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 }
 
-// Titre de slide : filet dégradé cepii → anthracite → ofce
+// Titre de slide : filet de la couleur dominante
 .reveal h2 {
   padding-bottom: 0.25em;
   margin-bottom: 0.8em;
   border-bottom: 3px solid;
-  border-image: $ife-special-gradient 1;
+  border-image: var(--ife-bar, #{$ife-special-gradient}) 1;
 }
 
-// Diapo de titre
-.reveal #title-slide {
+// Diapo de titre : logo en en-tête, filet, titre avec barre de couleur, auteurs en bas
+.reveal .slides section#title-slide {
+  top: 0 !important;
+  height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
   text-align: left;
+  padding: 0 0 0 0;
 
+  // Logo (image injectée par presife.lua)
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 260px;
+    height: 72px;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: left center;
+  }
+  // Filet sous le logo
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--ife-bar, #{$ife-special-gradient});
+  }
+
+  h1.title, .subtitle {
+    border-left: 10px solid var(--ife-accent);
+    padding-left: 24px !important;
+    margin: 0 !important;
+    text-indent: 0;
+  }
   h1.title {
-    font-size: 2.4em;
-    line-height: 1.2;
-    margin-top: 1.5em;
+    font-size: 2.3em;
+    line-height: 1.15;
+    padding-top: 0.1em;
+    padding-bottom: 0.2em;
   }
   .subtitle {
     font-family: "Arimo", Arial, sans-serif;
-    font-size: 1.2em;
+    font-size: 1.15em;
     font-weight: 400;
-    opacity: 0.85;
+    color: rgba($ife-primary, 0.8);
+    padding-bottom: 0.2em;
+    margin-top: -1px !important; // pas de coupure dans la barre
   }
-  .quarto-title-authors, .date { font-size: 0.8em; }
+
+  .quarto-title-authors {
+    margin: 2.2em 0 0 0 !important;
+    padding: 0 0 0 34px !important;
+    display: block;
+  }
+  .quarto-title-author { padding: 0 !important; margin: 0 !important; }
+  .quarto-title-author-name {
+    font-weight: 600;
+    font-size: 0.9em;
+    margin: 0;
+  }
+  .quarto-title-affiliation {
+    font-size: 0.7em;
+    color: rgba($ife-primary, 0.7);
+    margin: 0;
+  }
+  .date {
+    padding-left: 34px !important;
+    font-size: 0.7em;
+    color: rgba($ife-primary, 0.7);
+    margin-top: 0.4em;
+  }
 }
 
 // Fonds sombres (titre, slides `{background-color="#29242F"}`) : texte et logo en blanc
@@ -116,7 +181,7 @@ $callout-border-width: 4px;
 .reveal blockquote {
   color: $ife-primary;
   border: none;
-  border-left: 4px solid $ife-ofce;
+  border-left: 4px solid var(--ife-accent);
   font-family: "Merriweather", Georgia, serif;
   font-size: 1.15em;
   line-height: 150%;
@@ -126,6 +191,12 @@ $callout-border-width: 4px;
   box-shadow: none;
   background: none;
 }
+
+// Navigation reveal (numéro, menu, barre de progression) aux couleurs de la présentation
+.reveal .slide-number a { color: inherit; text-decoration: none; }
+.reveal .slide-number { color: rgba($ife-primary, 0.6); }
+.reveal .progress span { background: var(--ife-accent); }
+.reveal .slide-menu-button a, .reveal .slide-chalkboard-buttons a, .reveal .footer a { color: var(--ife-accent) !important; }
 
 .reveal .footer.footer-default { font-size: 0.5em; color: rgba($ife-primary, 0.6); }
 
@@ -166,8 +237,7 @@ div.callout-tip div.callout-header { background-color: $ife-grey-light !importan
   color: $ife-primary;
   margin: 0.1em 0;
   padding-left: 0.5em;
-  border-left: 6px solid;
-  border-image: linear-gradient(180deg, $ife-cepii, $ife-ofce) 1;
+  border-left: 6px solid var(--ife-accent);
 }
 
 // --- Classes utilitaires IFE ---------------------------------------------
@@ -240,7 +310,7 @@ div.callout-tip div.callout-header { background-color: $ife-grey-light !importan
 // Barre décorative dégradée
 .reveal .ife-gradient-bar {
   height: 6px;
-  background: $ife-special-gradient;
+  background: var(--ife-bar, #{$ife-special-gradient});
   margin: 0.6em 0;
 }
 

@@ -31,9 +31,12 @@ contributes:
         - nbsp
         - quotes
         - reveal-auto-agenda
+        - presife.lua
       shortcodes:
         - fontawesome
     revealjs:
+      # Couleur dominante : ife (anthracite, filets en dégradé), ofce, cepii, ou #RRGGBB
+      accent: ife
       logo: img/IFE_Institut_logo_anthracite.svg
       language:
         fr:
