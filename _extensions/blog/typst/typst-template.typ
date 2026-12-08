@@ -232,8 +232,11 @@
 
 // Mention du blog dans les entêtes de page : « Blog OFCE nº 12 » en français,
 // « OFCE blog no. 12 » en anglais.
+// Sans numéro (`none`), la mention se réduit à « Blog OFCE » / « OFCE blog ».
 #let mention_blog(language, sigle, numero) = {
-  if is_en(language) [#sigle blog no. #numero] else [Blog #sigle nº #numero]
+  if numero == none {
+    if is_en(language) [#sigle blog] else [Blog #sigle]
+  } else if is_en(language) [#sigle blog no. #numero] else [Blog #sigle nº #numero]
 }
 
 // Nom de la série tel qu'il paraît dans la citation suggérée : « Blog OFCE »
@@ -398,14 +401,12 @@
     }
   }
 
-  // Numéro du billet, « ?? » tant que `wp` n'est pas renseigné.
-  let numero = if number != none and number != [] { number } else { [??] }
-
-  // Année, « ???? » tant qu'elle n'est ni renseignée ni déductible.
-  let annee = {
-    let a = annee_doc(year, first_publish)
-    if a != none { a } else { [????] }
-  }
+  // Numéro du billet et année : `none` s'ils manquent. Rien n'est alors
+  // affiché à leur place (pas de « ?? » ni de « ???? », contrairement au WP
+  // et au PB) : entête réduite à « Blog OFCE », carré rouge vide.
+  let numero = if number != none and number != [] { number } else { none }
+  let annee = annee_doc(year, first_publish)
+  let entete_blog = [#mention_blog(language, fiche.sigle, numero)#if annee != none [ - #annee]]
 
   // Pandoc échappe « // » en « /\/ » à l'interpolation : on rétablit l'URL.
   let url_stable = if stable-url != none and stable-url != "" { stable-url.replace("/\\/", "//") } else { none }
@@ -433,7 +434,7 @@
       } else if here().page() < debut {
         grid(
           columns: (1fr, auto),
-          align(left)[#text([#mention_blog(language, fiche.sigle, numero) - #annee], style: "italic")],
+          align(left)[#text(entete_blog, style: "italic")],
           align(right)[#image(logo_entete, height: hauteur_logo_entete)],
         )
         line(start: (0cm, -0.5em), end: (15cm, -0.5em), stroke: (thickness: 0.25pt, paint: grey1))
@@ -449,7 +450,7 @@
         } else {
           grid(
             columns: (1fr, auto),
-            align(left)[#text([#mention_blog(language, fiche.sigle, numero) - #annee], style: "italic")],
+            align(left)[#text(entete_blog, style: "italic")],
             align(right)[#counter(page).display()],
           )
         }
@@ -638,8 +639,9 @@
   let marge_droite = 2.5cm
   let annee_bandeau = annee_doc(year, first_publish)
 
+  // Sans numéro, le carré est conservé, vide.
   place(top + right, dx: marge_droite, dy: 1.5cm - marge_haute,
-    square(fill: ife1, size: 2cm, align(center + horizon, text(fill: white, size: 1.5cm, numero))))
+    square(fill: ife1, size: 2cm, align(center + horizon, text(fill: white, size: 1.5cm, if numero != none { numero } else { [] }))))
 
   if annee_bandeau != none {
     place(top + right, dx: marge_droite, dy: 3.5cm - marge_haute,

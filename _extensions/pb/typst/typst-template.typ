@@ -471,17 +471,6 @@
     ]
   ])
 
-  //// Résumé, dans le bandeau gris du bas de couverture
-
-  if abstract != none and abstract != [] {
-    place(bottom, dx: 2 * lc_space + line_x, dy: -1 * line_x, clearance: 4cm,
-      // Résumé justifié : c'est un bloc de texte suivi, pas un titre.
-      box(fill: grey_encadre, baseline: 100%, width: 13cm, inset: 1em, {
-        set par(justify: true)
-        text(style: "italic", abstract, size: 10pt)
-      }))
-  }
-
   ///// PAGE 2 — PAGE DE GARDE
 
   pagebreak()
@@ -490,6 +479,20 @@
   // Ancre invisible : sans contenu, le `set page` de `preprint` s'appliquerait
   // à la page 2 elle-même et y ferait réapparaître le numéro.
   box()
+
+  //// Résumé, en tête de la page de garde
+
+  // Le résumé était dans un bandeau gris en bas de la couverture ; il ouvre
+  // désormais la page 2, avant la citation suggérée, avec le même encadré.
+  v(2cm)
+  if abstract != none and abstract != [] {
+    block(width: 100%, fill: grey_encadre, inset: 1em, {
+      // Résumé justifié : c'est un bloc de texte suivi, pas un titre.
+      set par(justify: true)
+      text(style: "italic", abstract, size: 10pt)
+    })
+    v(1.5em)
+  }
 
   //// Citation suggérée
 
@@ -507,7 +510,6 @@
     }
     let titre_cite = if url_stable != none { link(url_stable)[#title] } else { title }
 
-    v(2cm)
     text(weight: "bold", font: serif_font, size: 10pt, fill: ife2)[#tr(language, [Veuillez citer ce travail comme suit : ], [For attribution, please cite this work as: ])]
     block(width: 100%, fill: white, stroke: 0.5pt + grey2, radius: 2pt, inset: 0.75em,
       text(size: 9pt)[
@@ -516,17 +518,35 @@
       ])
   }
 
-  //// Coordonnées, en bas à droite
+  //// Bas de page : direction de la publication à gauche, coordonnées à droite
 
-  place(bottom + right,
-    text(size: 9pt, font: main_title_font, fill: black)[
-      #text(weight: "bold", font: serif_font, fill: ife2)[Contact] \
-      Institut Français d'économie \
-      10 place de Catalogne \
-      75014 Paris, FRANCE \
-      #tr(language, [Tel : +33 1 44 18 54 24], [Tel: +33 1 44 18 54 24]) \
-      #link("https://ife.eco")
-    ])
+  // Les deux blocs partagent une même ligne de grille, alignée en haut : les
+  // intitulés « Directeur de la publication » et « Contact » sont au même
+  // niveau. `float: true` réserve la place en bas de page : un résumé long
+  // repousse la citation sans la faire passer sous ce bloc.
+  let intitule(t) = text(weight: "bold", font: serif_font, fill: ife2, t)
+  place(bottom, float: true, clearance: 1.5em,
+    text(size: 9pt, font: main_title_font, fill: black,
+      grid(
+        columns: (1fr, auto),
+        column-gutter: 1cm,
+        align: (left + top, left + top),
+        [
+          #intitule(tr(language, [Directeur de la publication], [Publication director])) \
+          Xavier Ragot \
+          \
+          #intitule(tr(language, [Rédacteurs en chef du blog et des Policy briefs], [Editors-in-chief of the blog and Policy Briefs])) \
+          Elliot Aurissergues #tr(language, [et], [and]) Paul Malliet
+        ],
+        [
+          #intitule[Contact] \
+          Institut Français d'économie \
+          10 place de Catalogne \
+          75014 Paris, FRANCE \
+          #tr(language, [Tel : +33 1 44 18 54 24], [Tel: +33 1 44 18 54 24]) \
+          #link("https://ife.eco")
+        ],
+      )))
 
   //// Suite du document
 
