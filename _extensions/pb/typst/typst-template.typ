@@ -174,6 +174,20 @@
 // Choisit entre deux libellés (chaîne ou contenu) selon la langue.
 #let tr(language, fr, en) = if is_en(language) { en } else { fr }
 
+/// Espaces insécables après les mots-outils (typographie française)
+//
+// On évite de laisser en fin de ligne un article, une préposition ou un mot qui
+// appelle son complément. La règle n'est appliquée qu'au contenu passé en
+// argument (titre, sous-titre, résumé et citation de la couverture), pas au
+// corps du document : `show` posé ici ne vaut que dans cette fonction.
+// Limite : l'espace qui suit un mot en italique ou en gras n'est pas traité.
+#let nbsp_fr(contenu) = {
+  show regex("(?i)\\b(le|la|les|un|une|des|du|de|à|au|aux|en|par|pour|dans|sur|sous|avec|sans) "): it => {
+    it.text.replace(" ", "\u{00a0}")
+  }
+  contenu
+}
+
 //// Instituts
 
 // `institut` dans le yaml choisit le logo (couverture et entêtes de page) et
@@ -347,6 +361,7 @@
   stable-url: none,
   institut: none,
   draft: false,
+  embargo: false,
   language: "fr",
   body,
 ) = {
@@ -416,9 +431,9 @@
     box(width: 13cm,
       align(horizon + left)[
         #set par(justify: false)
-        #text(size: 24pt, title, fill: ife2, weight: "bold", font: serif_font)
+        #text(size: 24pt, nbsp_fr(title), fill: ife2, weight: "bold", font: serif_font)
         #v(1em)
-        #text(subtitle, fill: grey1)
+        #text(nbsp_fr(subtitle), fill: grey1)
         #v(2em)
 
         #authorblock()
@@ -450,7 +465,7 @@
     // numéro : à cette hauteur-là il recouvrait la mention « Policy Brief ».
     place(top + right, dy: 0cm, dx: marge,
       box(fill: ife1, inset: 8pt, radius: 2pt,
-        align(center + horizon, text(fill: white, size: 0.9cm, weight: "bold", tr(language, "BROUILLON", "DRAFT")))))
+        align(center + horizon, text(fill: white, size: 0.9cm, weight: "bold", if embargo { tr(language, "SOUS EMBARGO", "EMBARGOED") } else { tr(language, "BROUILLON", "DRAFT") }))))
   }
 
   //// Mention « Policy Brief »
@@ -489,7 +504,7 @@
     block(width: 100%, fill: grey_encadre, inset: 1em, {
       // Résumé justifié : c'est un bloc de texte suivi, pas un titre.
       set par(justify: true)
-      text(style: "italic", abstract, size: 10pt)
+      text(style: "italic", nbsp_fr(abstract), size: 10pt)
     })
     v(1.5em)
   }
@@ -512,10 +527,10 @@
 
     text(weight: "bold", font: serif_font, size: 10pt, fill: ife2)[#tr(language, [Veuillez citer ce travail comme suit : ], [For attribution, please cite this work as: ])]
     block(width: 100%, fill: white, stroke: 0.5pt + grey2, radius: 2pt, inset: 0.75em,
-      text(size: 9pt)[
+      text(size: 9pt, nbsp_fr[
         #set par(justify: false)
         #auteurs#if annee != none [ (#annee)]. #tr(language, [«~#titre_cite~»], [“#titre_cite”]), #emph(revue)#if number != [] [#tr(language, [, nº #number], [, no. #number])].
-      ])
+      ]))
   }
 
   //// Bas de page : direction de la publication à gauche, coordonnées à droite
@@ -571,6 +586,7 @@
   year: none,
   institut: none,
   draft: false,
+  embargo: false,
   leading: 0.6em,
   spacing: 1em,
   first-line-indent: 0cm,
@@ -619,7 +635,7 @@
 
   // Mention portée par les entêtes courantes : numéro et année, ou brouillon.
   let mention_courante = if draft {
-    [#mention_pb(language, fiche.sigle, numero) — #text(fill: ife1, weight: "bold")[#tr(language, [brouillon], [draft])]]
+    [#mention_pb(language, fiche.sigle, numero) — #text(fill: ife1, weight: "bold")[#if embargo { tr(language, [sous embargo], [embargoed]) } else { tr(language, [brouillon], [draft]) }]]
   } else {
     [#mention_pb(language, fiche.sigle, numero) - #annee]
   }
@@ -645,7 +661,7 @@
           columns: (3fr, 1fr),
           align(left + bottom)[#text(if draft [
             #mention_pb(language, fiche.sigle, numero) \
-            #text(fill: ife1, weight: "bold")[#tr(language, [Brouillon], [Draft])] #if pretty_modified != none [#pretty_modified] else [#pretty_date]
+            #text(fill: ife1, weight: "bold")[#if embargo { tr(language, [Sous embargo], [Embargoed]) } else { tr(language, [Brouillon], [Draft]) }] #if pretty_modified != none [#pretty_modified] else [#pretty_date]
           ] else [
             #mention_pb(language, fiche.sigle, numero) \
             #tr(language, [Publié le], [Published]) #pretty_date#if pretty_modified != none [ \- #tr(language, [modifié le], [modified]) #pretty_modified]

@@ -46,6 +46,9 @@ $if(nb)$
 $else$
   draft: true,
 $endif$
+$if(embargo)$
+  embargo: true,
+$endif$
 $if(date)$
   first_publish: [$date$],
 $endif$
@@ -73,6 +76,9 @@ $if(nb)$
   draft: false,
 $else$
   draft: true,
+$endif$
+$if(embargo)$
+  embargo: true,
 $endif$
 $if(annee)$
   year: [$annee$],
