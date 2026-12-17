@@ -757,10 +757,17 @@
     if type(it.kind) == str and it.kind.starts-with("quarto-callout") {
       set block(breakable: true)
       it
+    } else if it.kind == "quarto-float-fig" {
+      // Graphiques flottants : pas de bloc enveloppant (il empêcherait le
+      // flottement) ; le placement est posé par le `show ... set` ci-dessous.
+      it
     } else {
       block(above: espacement_flottant, below: 1.5em, it)
     }
   }
+  // Graphiques flottants (placement: auto) : typst les place sur la page où
+  // ils sont écrits, ou en haut de la suivante, et le texte comble le vide.
+  show figure.where(kind: "quarto-float-fig"): set figure(placement: auto)
   show figure.where(kind: table): set block(breakable: true)
   show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
   show figure.where(kind: "quarto-float-apptbl"): set block(breakable: true)
