@@ -41,3 +41,19 @@ h2, .h2 {
 .subtitle {
   font-family: $font-family-sans-serif;
 }
+
+// Résumé (abstract) : le gabarit ne réduit que les <p> enfants directs à .9em,
+// ce qui laissait les puces plus grosses que le paragraphe d'introduction,
+// sans espace entre les deux.
+#title-block-header .abstract {
+  > p:has(+ ul) { margin-bottom: 1rem; }
+
+  > ul {
+    font-size: .9em;
+    margin-top: 1rem;
+    padding-left: 1.2rem;
+
+    > li { margin-bottom: .6rem; }
+    > li > p { margin-bottom: 0; }
+  }
+}
