@@ -757,8 +757,8 @@
     if type(it.kind) == str and it.kind.starts-with("quarto-callout") {
       set block(breakable: true)
       it
-    } else if it.kind == "quarto-float-fig" {
-      // Graphiques flottants : pas de bloc enveloppant (il empêcherait le
+    } else if it.kind == "quarto-float-fig" or it.kind == "quarto-float-tbl" {
+      // Graphiques et tableaux flottants : pas de bloc enveloppant (il empêcherait le
       // flottement) ; le placement est posé par le `show ... set` ci-dessous.
       it
     } else {
@@ -768,8 +768,12 @@
   // Graphiques flottants (placement: auto) : typst les place sur la page où
   // ils sont écrits, ou en haut de la suivante, et le texte comble le vide.
   show figure.where(kind: "quarto-float-fig"): set figure(placement: auto)
+  // Tableaux du texte : insécables et flottants, comme les graphiques. Un
+  // tableau qui ne tient pas en bas de page passe en haut de la suivante au
+  // lieu d'être coupé. Les tableaux d'annexe (longs) restent sécables.
   show figure.where(kind: table): set block(breakable: true)
-  show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
+  show figure.where(kind: "quarto-float-tbl"): set block(breakable: false)
+  show figure.where(kind: "quarto-float-tbl"): set figure(placement: auto)
   show figure.where(kind: "quarto-float-apptbl"): set block(breakable: true)
 
   // Légendes des graphiques et des tableaux
