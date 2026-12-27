@@ -164,6 +164,10 @@
 /// Air au-dessus des graphiques et des tableaux (1,5em en dessous)
 #let espacement_flottant = 3em
 
+/// Taille du texte des tableaux (légende comprise) et de leurs notes
+#let taille_tableau = 9pt
+#let taille_note_tableau = 8pt
+
 //// Libellés du gabarit
 
 // Le français est la langue par défaut ; `lang: en` dans le yaml bascule
@@ -775,6 +779,24 @@
   show figure.where(kind: "quarto-float-tbl"): set block(breakable: false)
   show figure.where(kind: "quarto-float-tbl"): set figure(placement: auto)
   show figure.where(kind: "quarto-float-apptbl"): set block(breakable: true)
+
+  // Texte des tableaux du texte, en petit
+  //
+  // Le tableau et sa légende sont en `taille_tableau` ; les notes et les
+  // sources, en `taille_note_tableau` et en gris, comme sous les graphiques
+  // (ofce_caption) et les tableaux gt (tab_source_note). Les notes sont
+  // concernées si elles sont écrites dans la figure, c'est-à-dire dans un
+  // bloc `::: {#tbl-...}` qui contient le tableau, les notes puis la légende
+  // en dernier paragraphe. Pas de justification ni de césure : les colonnes
+  // sont étroites.
+  show figure.where(kind: "quarto-float-tbl"): set par(justify: false)
+  show figure.where(kind: "quarto-float-tbl"): set text(size: taille_note_tableau, fill: grey1, hyphenate: false)
+  show figure.where(kind: "quarto-float-tbl"): it => {
+    show par: set align(left)
+    show table: set text(size: taille_tableau, fill: black)
+    show figure.caption: set text(size: taille_tableau, fill: black)
+    it
+  }
 
   // Légendes des graphiques et des tableaux
   //
