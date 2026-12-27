@@ -764,6 +764,10 @@
     } else if it.kind == "quarto-float-fig" or it.kind == "quarto-float-tbl" {
       // Graphiques et tableaux flottants : pas de bloc enveloppant (il empêcherait le
       // flottement) ; le placement est posé par le `show ... set` ci-dessous.
+      // Les sous-figures (`layout-nrow`, `layout-ncol`) sont des figures imbriquées
+      // dans la figure principale : elles ne flottent pas, sinon chacune serait
+      // placée indépendamment et elles se chevaucheraient.
+      show figure: set figure(placement: none)
       it
     } else {
       block(above: espacement_flottant, below: 1.5em, it)
@@ -772,12 +776,11 @@
   // Graphiques flottants (placement: auto) : typst les place sur la page où
   // ils sont écrits, ou en haut de la suivante, et le texte comble le vide.
   show figure.where(kind: "quarto-float-fig"): set figure(placement: auto)
-  // Tableaux du texte : insécables et flottants, comme les graphiques. Un
-  // tableau qui ne tient pas en bas de page passe en haut de la suivante au
-  // lieu d'être coupé. Les tableaux d'annexe (longs) restent sécables.
+  // Tableaux du texte : flottants et insécables s'ils tiennent sur une page,
+  // sécables sinon (voir la règle « Texte des tableaux » ci-dessous). Les
+  // tableaux d'annexe (longs) restent sécables.
   show figure.where(kind: table): set block(breakable: true)
-  show figure.where(kind: "quarto-float-tbl"): set block(breakable: false)
-  show figure.where(kind: "quarto-float-tbl"): set figure(placement: auto)
+  show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
   show figure.where(kind: "quarto-float-apptbl"): set block(breakable: true)
 
   // Texte des tableaux du texte, en petit
@@ -791,11 +794,28 @@
   // sont étroites.
   show figure.where(kind: "quarto-float-tbl"): set par(justify: false)
   show figure.where(kind: "quarto-float-tbl"): set text(size: taille_note_tableau, fill: grey1, hyphenate: false)
+  //
+  // Placement : un tableau qui tient sur une page flotte comme un graphique
+  // (sur la page où il est écrit, ou en haut de la suivante) et n'est pas
+  // coupé. Un tableau plus haut qu'une page ne peut pas flotter (typst ne
+  // coupe jamais un élément flottant : il déborderait sur le texte) ; il est
+  // alors composé à sa place et se poursuit sur la page suivante, la légende
+  // restant en tête. La hauteur est mesurée avec la taille de texte réduite.
   show figure.where(kind: "quarto-float-tbl"): it => {
-    show par: set align(left)
-    show table: set text(size: taille_tableau, fill: black)
-    show figure.caption: set text(size: taille_tableau, fill: black)
-    it
+    let corps = {
+      show par: set align(left)
+      show table: set text(size: taille_tableau, fill: black)
+      show figure.caption: set text(size: taille_tableau, fill: black)
+      it
+    }
+    layout(zone => {
+      let hauteur = measure(corps, width: zone.width).height
+      if hauteur <= zone.height {
+        place(auto, float: true, clearance: 1.5em, block(breakable: false, corps))
+      } else {
+        block(above: espacement_flottant, below: 1.5em, corps)
+      }
+    })
   }
 
   // Légendes des graphiques et des tableaux
