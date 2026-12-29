@@ -53,10 +53,18 @@ end
 if FORMAT:match 'html' or FORMAT:match 'html5' then
     return {
         {
-            Inlines = function(inlines)
-                inlines = add_non_breaking_spaces(inlines)
-                inlines = wrap_nnbsp_in_span(inlines)
-                return inlines
+            -- The body only, not the metadata: a title is also written as plain text
+            -- (page title, share links), where raw HTML inlines are dropped with the
+            -- words they carry.
+            Pandoc = function(doc)
+                doc.blocks = doc.blocks:walk({
+                    Inlines = function(inlines)
+                        inlines = add_non_breaking_spaces(inlines)
+                        inlines = wrap_nnbsp_in_span(inlines)
+                        return inlines
+                    end
+                })
+                return doc
             end
         }
     }
